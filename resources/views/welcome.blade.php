@@ -207,10 +207,10 @@
 
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <!-- Brand Logo -->
             <a href="#"
-                class="flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-teal-700 rounded-lg p-1 shrink-0">
+                class="flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-teal-700 rounded-lg p-1 shrink-0 whitespace-nowrap">
                 @if(isset($app_settings['app_logo']))
                     <img src="{{ asset('storage/' . $app_settings['app_logo']) }}" alt="" aria-hidden="true" width="32"
                         height="32" class="h-7 sm:h-8 w-auto object-contain" decoding="async">
@@ -222,19 +222,18 @@
             </a>
 
             <!-- Desktop Nav Links -->
-            <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-semibold text-slate-700"
+            <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-[13px] font-semibold text-slate-700 whitespace-nowrap"
                 aria-label="Navigasi Halaman">
                 <a href="#tentang"
-                    class="hover:text-teal-800 transition focus-visible:ring-2 focus-visible:ring-teal-700 rounded px-1.5 py-1">{{ app()->getLocale() == 'en' ? 'About' : 'Tentang' }}</a>
+                    class="hidden xl:inline-flex items-center px-2.5 py-2 rounded-lg hover:bg-slate-100/80 hover:text-teal-800 transition focus-visible:ring-2 focus-visible:ring-teal-700 whitespace-nowrap">{{ app()->getLocale() == 'en' ? 'About' : 'Tentang' }}</a>
 
                 <!-- Dropdown: Peta & Anabul -->
                 <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
                     <button type="button" @click="open = !open"
-                        class="inline-flex items-center gap-1.5 py-1 px-1.5 rounded-lg font-bold text-teal-800 hover:text-teal-950 transition focus-visible:ring-2 focus-visible:ring-teal-700">
-                        <span>🗺️</span>
-                        <span>Peta & Anabul</span>
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200 text-teal-700"
-                            :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg font-bold text-teal-800 hover:bg-teal-50/70 hover:text-teal-950 transition focus-visible:ring-2 focus-visible:ring-teal-700 whitespace-nowrap">
+                        <span>Peta &amp; Anabul</span>
+                        <svg class="w-3.5 h-3.5 transition-transform duration-200 text-teal-700 shrink-0"
+                            :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M19 9l-7 7-7-7" />
                         </svg>
@@ -246,7 +245,7 @@
                         x-transition:leave="transition ease-in duration-100"
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 translate-y-1" @click.away="open = false" x-cloak
-                        class="absolute left-0 mt-1 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 space-y-1">
+                        class="absolute left-0 mt-1 w-64 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 space-y-1 whitespace-normal">
 
                         <a href="#peta-sebaran" @click="open = false"
                             class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-teal-50 transition group">
@@ -283,19 +282,19 @@
                 </div>
 
                 <a href="#fitur"
-                    class="hover:text-teal-800 transition focus-visible:ring-2 focus-visible:ring-teal-700 rounded px-1.5 py-1">{{ app()->getLocale() == 'en' ? 'Services' : 'Layanan' }}</a>
+                    class="inline-flex items-center px-2.5 py-2 rounded-lg hover:bg-slate-100/80 hover:text-teal-800 transition focus-visible:ring-2 focus-visible:ring-teal-700 whitespace-nowrap">{{ app()->getLocale() == 'en' ? 'Services' : 'Layanan' }}</a>
 
                 <a href="#verifikasi"
-                    class="hover:text-teal-800 transition focus-visible:ring-2 focus-visible:ring-teal-700 rounded px-1.5 py-1">{{ app()->getLocale() == 'en' ? 'Verification' : 'Verifikasi KTA' }}</a>
+                    class="inline-flex items-center px-2.5 py-2 rounded-lg hover:bg-slate-100/80 hover:text-teal-800 transition focus-visible:ring-2 focus-visible:ring-teal-700 whitespace-nowrap">{{ app()->getLocale() == 'en' ? 'Verification' : 'Verifikasi KTA' }}</a>
 
                 <!-- Dropdown: Info & Bantuan -->
                 <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
                     <button type="button" @click="open = !open"
-                        class="inline-flex items-center gap-1.5 py-1 px-1.5 rounded-lg hover:text-teal-800 transition focus-visible:ring-2 focus-visible:ring-teal-700">
+                        class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg hover:bg-slate-100/80 hover:text-teal-800 transition focus-visible:ring-2 focus-visible:ring-teal-700 whitespace-nowrap">
                         <span>{{ app()->getLocale() == 'en' ? 'Info' : 'Informasi' }}</span>
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200 text-slate-400"
+                        <svg class="w-3.5 h-3.5 transition-transform duration-200 text-slate-400 shrink-0"
                             :class="open ? 'rotate-180 text-teal-700' : ''" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
+                            stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                 d="M19 9l-7 7-7-7" />
                         </svg>
@@ -307,7 +306,12 @@
                         x-transition:leave="transition ease-in duration-100"
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 translate-y-1" @click.away="open = false" x-cloak
-                        class="absolute left-0 mt-1 w-52 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 space-y-1">
+                        class="absolute left-0 mt-1 w-52 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 space-y-1 whitespace-normal">
+
+                        <a href="#tentang" @click="open = false"
+                            class="xl:hidden flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-teal-800 transition">
+                            <span>ℹ️</span> <span>{{ app()->getLocale() == 'en' ? 'About KucingMu' : 'Tentang KucingMu' }}</span>
+                        </a>
 
                         @if(isset($events) && $events->isNotEmpty())
                             <a href="#events" @click="open = false"
@@ -328,28 +332,30 @@
                     </div>
                 </div>
 
-                <!-- Representatif Badge Link -->
-                <a href="{{ route('representative.register') }}"
-                    class="text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs">
-                    <span>🎖️</span> <span>Representatif</span>
-                </a>
+                <!-- Portal Links -->
+                <div class="flex items-center gap-1.5 pl-2.5 ml-1 border-l border-slate-200">
+                    <a href="{{ route('representative.register') }}"
+                        class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition whitespace-nowrap focus-visible:ring-2 focus-visible:ring-amber-600">
+                        Representatif
+                    </a>
 
-                <a href="{{ route('vetmu.landing') }}"
-                    class="text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-300 px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs">
-                    <span>VetMu SaaS</span>
-                </a>
+                    <a href="{{ route('vetmu.landing') }}"
+                        class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition whitespace-nowrap focus-visible:ring-2 focus-visible:ring-teal-700">
+                        VetMu SaaS
+                    </a>
+                </div>
             </nav>
 
             <!-- Language Switcher & Auth Buttons -->
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <div class="flex border border-slate-300 rounded-lg overflow-hidden text-xs bg-slate-100 font-semibold shadow-xs"
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex border border-slate-300 rounded-lg overflow-hidden text-xs bg-slate-100 font-semibold shadow-2xs"
                     role="group" aria-label="Pilih Bahasa">
                     <a href="{{ route('lang.switch', 'id') }}" aria-label="Bahasa Indonesia"
-                        class="min-h-[36px] sm:min-h-[38px] px-2 sm:px-2.5 flex items-center gap-1 {{ app()->getLocale() == 'id' ? 'bg-teal-800 text-white font-bold' : 'text-slate-700 hover:bg-slate-200' }}">
+                        class="min-h-[36px] sm:min-h-[38px] px-2 sm:px-2.5 flex items-center gap-1 whitespace-nowrap {{ app()->getLocale() == 'id' ? 'bg-teal-800 text-white font-bold' : 'text-slate-700 hover:bg-slate-200' }}">
                         <span aria-hidden="true">🇮🇩</span> <span>ID</span>
                     </a>
                     <a href="{{ route('lang.switch', 'en') }}" aria-label="English Language"
-                        class="min-h-[36px] sm:min-h-[38px] px-2 sm:px-2.5 flex items-center gap-1 {{ app()->getLocale() == 'en' ? 'bg-teal-800 text-white font-bold' : 'text-slate-700 hover:bg-slate-200' }}">
+                        class="min-h-[36px] sm:min-h-[38px] px-2 sm:px-2.5 flex items-center gap-1 whitespace-nowrap {{ app()->getLocale() == 'en' ? 'bg-teal-800 text-white font-bold' : 'text-slate-700 hover:bg-slate-200' }}">
                         <span aria-hidden="true">🇬🇧</span> <span>EN</span>
                     </a>
                 </div>
@@ -357,17 +363,17 @@
                 @if (Route::has('login'))
                     @auth
                         <a href="{{ url('/dashboard') }}"
-                            class="button-primary min-h-[36px] sm:min-h-[40px] px-3 sm:px-4 py-1.5 sm:py-2 text-xs">
+                            class="button-primary min-h-[36px] sm:min-h-[38px] px-3 sm:px-4 py-1.5 text-xs whitespace-nowrap">
                             Dashboard
                         </a>
                     @else
                         <a href="{{ route('login') }}"
-                            class="button-secondary hidden sm:inline-flex min-h-[40px] px-3.5 py-2 text-xs">
+                            class="button-secondary hidden sm:inline-flex min-h-[38px] px-3.5 py-1.5 text-xs whitespace-nowrap">
                             {{ app()->getLocale() == 'en' ? 'Login' : 'Masuk' }}
                         </a>
                         @if (Route::has('register'))
                             <a href="{{ route('register') }}"
-                                class="button-primary hidden sm:inline-flex min-h-[40px] px-3.5 py-2 text-xs">
+                                class="button-primary hidden sm:inline-flex min-h-[38px] px-3.5 py-1.5 text-xs whitespace-nowrap">
                                 {{ app()->getLocale() == 'en' ? 'Register' : 'Daftar' }}
                             </a>
                         @endif
@@ -376,7 +382,7 @@
 
                 <!-- Mobile Hamburger -->
                 <button type="button" @click="mobileNavOpen = !mobileNavOpen" aria-label="Buka Menu"
-                    class="md:hidden inline-flex min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] items-center justify-center p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-700">
+                    class="lg:hidden inline-flex min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] items-center justify-center p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-700">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path :class="{'hidden': mobileNavOpen, 'inline-flex': !mobileNavOpen}" stroke-linecap="round"
                             stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -388,8 +394,8 @@
         </div>
 
         <!-- Mobile Navigation Drawer -->
-        <div x-show="mobileNavOpen" x-transition
-            class="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-3">
+        <div x-show="mobileNavOpen" x-transition x-cloak
+            class="lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-3">
             <div>
                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-1.5">Peta & Komunitas
                 </div>
