@@ -823,4 +823,74 @@ class VetMuSaasTest extends TestCase
             ->assertSee($clinic->name)
             ->assertSee((string) $clinic->logo_data_uri);
     }
+
+    public function test_superadmin_can_configure_vetmu_and_plans_from_settings_page(): void
+    {
+        VetSubscriptionPlan::ensureDefaultPlans();
+        $superadmin = User::factory()->create(['role' => 'superadmin', 'roles' => ['superadmin', 'admin', 'member']]);
+        $admin = User::factory()->create(['role' => 'admin', 'roles' => ['admin', 'member']]);
+
+        // Regular admin accesses /settings without seeing Superadmin-only VetMu tabs
+        $this->actingAs($admin)->get(route('admin.settings'))
+            ->assertStatus(200)
+            ->assertDontSee('VetMu SaaS &amp; Pembayaran', false);
+
+        // Superadmin accesses /settings and sees VetMu settings & plan tabs
+        $this->actingAs($superadmin)->get(route('admin.settings'))
+            ->assertStatus(200)
+            ->assertSee('VetMu SaaS')
+            ->assertSee('Paket VetMu')
+            ->assertSee('Free Trial 7 Hari')
+            ->assertSee('Rekening Transfer Bank Manual');
+
+        // Superadmin updates VetMu payment + registration settings from /settings
+        $this->actingAs($superadmin)->put(route('admin.settings.update'), [
+            'active_tab' => 'vetmu',
+            'settings' => [
+                'vetmu_registration_enabled' => '0',
+                'vetmu_manual_bank_name' => 'Bank Mandiri Syariah Test',
+                'vetmu_manual_account_number' => '7001234567',
+                'vetmu_manual_account_holder' => 'PT KucingMu Indonesia',
+                'vetmu_manual_qris_note' => 'Cantumkan kode klinik',
+                'vetmu_xendit_enabled' => '0',
+                'vetmu_xendit_mode' => 'sandbox',
+                'vetmu_xendit_secret_key' => '',
+                'vetmu_xendit_callback_token' => '',
+            ],
+        ])->assertRedirect(route('admin.settings', ['tab' => 'vetmu']));
+
+        $this->assertSame('Bank Mandiri Syariah Test', AppSetting::get('vetmu_manual_bank_name'));
+        $this->get(route('vetmu.register'))->assertRedirect(route('vetmu.landing'));
+
+        // Re-enable registration
+        $this->actingAs($superadmin)->put(route('admin.settings.update'), [
+            'active_tab' => 'vetmu',
+            'settings' => ['vetmu_registration_enabled' => '1'],
+        ])->assertRedirect(route('admin.settings', ['tab' => 'vetmu']));
+        $this->get(route('vetmu.register'))->assertStatus(200);
+
+        // Superadmin updates a VetMu plan from /settings tab and stays on /settings?tab=vetmu_plans
+        $trialPlan = VetSubscriptionPlan::where('code', 'free-trial-7d')->firstOrFail();
+        $this->actingAs($superadmin)->put(route('admin.vetmu.plans.update', $trialPlan), [
+            'return_to' => 'settings',
+            'name' => 'Free Trial 14 Hari Promo',
+            'price' => 0,
+            'duration_days' => 14,
+            'max_doctors' => 2,
+            'max_pharmacists' => 2,
+            'is_trial' => '1',
+            'is_active' => '1',
+            'features' => [
+                'allow_team_management' => '1',
+                'allow_service_pricing' => '1',
+                'allow_medicine_inventory' => '1',
+                'allow_billing_invoice' => '1',
+            ],
+        ])->assertRedirect(route('admin.settings', ['tab' => 'vetmu_plans']));
+
+        $trialPlan->refresh();
+        $this->assertSame('Free Trial 14 Hari Promo', $trialPlan->name);
+        $this->assertEquals(14, $trialPlan->duration_days);
+        $this->assertEquals(2, $trialPlan->max_doctors);
+    }
 }

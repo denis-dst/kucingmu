@@ -2,23 +2,53 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\AdminVetMuController;
 use App\Models\AppSetting;
+use App\Models\VetMu\VetClinic;
+use App\Models\VetMu\VetSubscriptionPayment;
+use App\Models\VetMu\VetSubscriptionPlan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AppSettingController extends Controller
 {
     /**
-     * Show app settings editor (admin only).
+     * Show app settings editor (admin and superadmin).
      */
     public function index()
     {
-        if (Auth::user()->role !== 'admin') {
+        $user = Auth::user();
+        if (!$user || !$user->isAdmin()) {
             abort(403);
         }
 
         $settings = AppSetting::all()->keyBy('key');
-        return view('admin.settings', compact('settings'));
+        $isSuperAdmin = $user->isSuperAdmin();
+
+        $vetmuPlans = collect();
+        $vetmuFeatureDefinitions = [];
+        $vetmuKeys = [];
+        $vetmuStats = ['clinics_count' => 0, 'pending_payments' => 0];
+
+        if ($isSuperAdmin) {
+            VetSubscriptionPlan::ensureDefaultPlans();
+            $vetmuPlans = VetSubscriptionPlan::withCount('clinics')->orderBy('sort_order')->get();
+            $vetmuFeatureDefinitions = VetSubscriptionPlan::FEATURE_DEFINITIONS;
+            $vetmuKeys = AdminVetMuController::getPaymentSettings();
+            $vetmuStats = [
+                'clinics_count' => VetClinic::count(),
+                'pending_payments' => VetSubscriptionPayment::where('status', VetSubscriptionPayment::STATUS_PENDING)->count(),
+            ];
+        }
+
+        return view('admin.settings', compact(
+            'settings',
+            'isSuperAdmin',
+            'vetmuPlans',
+            'vetmuFeatureDefinitions',
+            'vetmuKeys',
+            'vetmuStats'
+        ));
     }
 
     /**
@@ -26,25 +56,35 @@ class AppSettingController extends Controller
      */
     public function update(Request $request)
     {
-        if (Auth::user()->role !== 'admin') {
+        $user = Auth::user();
+        if (!$user || !$user->isAdmin()) {
             abort(403);
         }
+
+        $isSuperAdmin = $user->isSuperAdmin();
 
         // Process text, textarea, code, and select/boolean settings
         $settings = $request->input('settings', []);
         foreach ($settings as $key => $value) {
+            if (str_starts_with((string) $key, 'vetmu_') && !$isSuperAdmin) {
+                continue;
+            }
+
             $setting = AppSetting::find($key);
+            $normalizedValue = $value ?? '';
+
             if ($setting && $setting->type !== 'file') {
                 if ($setting->type === 'boolean' && $value === null) {
-                    $value = '0';
+                    $normalizedValue = '0';
                 }
-                $setting->update(['value' => $value]);
+                $setting->update(['value' => $normalizedValue]);
             } elseif (!$setting) {
+                $type = in_array($key, ['vetmu_xendit_enabled', 'vetmu_registration_enabled'], true) ? 'boolean' : 'text';
                 AppSetting::create([
                     'key' => $key,
-                    'value' => $value,
-                    'label' => ucwords(str_replace('_', ' ', $key)),
-                    'type' => 'text',
+                    'value' => $normalizedValue,
+                    'label' => ucwords(str_replace('_', ' ', (string) $key)),
+                    'type' => $type,
                 ]);
             }
         }
@@ -71,7 +111,13 @@ class AppSettingController extends Controller
         // Clear settings cache so changes take effect immediately
         AppSetting::clearCache();
 
-        return redirect()->back()->with('success', 'Pengaturan aplikasi berhasil diperbarui.');
+        $allowedTabs = ['analytics', 'general', 'branding', 'features', 'vetmu', 'vetmu_plans'];
+        $activeTab = in_array($request->input('active_tab'), $allowedTabs, true)
+            ? $request->input('active_tab')
+            : 'analytics';
+
+        return redirect()->route('admin.settings', ['tab' => $activeTab])
+            ->with('success', 'Pengaturan aplikasi berhasil diperbarui.');
     }
 
     /**

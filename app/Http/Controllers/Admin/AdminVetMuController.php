@@ -118,7 +118,9 @@ class AdminVetMuController extends Controller
             'sort_order' => $data['sort_order'] ?? 10,
         ]);
 
-        return redirect()->route('admin.vetmu.plans')->with('success', 'Paket langganan VetMu baru berhasil ditambahkan.');
+        return $request->input('return_to') === 'settings'
+            ? redirect()->route('admin.settings', ['tab' => 'vetmu_plans'])->with('success', 'Paket langganan VetMu baru berhasil ditambahkan.')
+            : redirect()->route('admin.vetmu.plans')->with('success', 'Paket langganan VetMu baru berhasil ditambahkan.');
     }
 
     public function updatePlan(Request $request, VetSubscriptionPlan $plan)
@@ -160,7 +162,9 @@ class AdminVetMuController extends Controller
             'sort_order' => $data['sort_order'] ?? $plan->sort_order,
         ]);
 
-        return redirect()->route('admin.vetmu.plans')->with('success', "Pengaturan paket {$plan->name} berhasil diperbarui.");
+        return $request->input('return_to') === 'settings'
+            ? redirect()->route('admin.settings', ['tab' => 'vetmu_plans'])->with('success', "Pengaturan paket {$plan->name} berhasil diperbarui.")
+            : redirect()->route('admin.vetmu.plans')->with('success', "Pengaturan paket {$plan->name} berhasil diperbarui.");
     }
 
     public function updateClinicSubscription(Request $request, VetClinic $clinic)
@@ -271,20 +275,25 @@ class AdminVetMuController extends Controller
         return redirect()->back()->with('success', "Pembayaran #{$payment->invoice_number} ditandai ditolak.");
     }
 
+    public static function getPaymentSettings(): array
+    {
+        return [
+            'vetmu_manual_bank_name' => (string) AppSetting::get('vetmu_manual_bank_name', 'Bank Syariah Indonesia (BSI)'),
+            'vetmu_manual_account_number' => (string) AppSetting::get('vetmu_manual_account_number', ''),
+            'vetmu_manual_account_holder' => (string) AppSetting::get('vetmu_manual_account_holder', 'KucingMu Official'),
+            'vetmu_manual_qris_note' => (string) AppSetting::get('vetmu_manual_qris_note', 'Sertakan kode klinik atau nomor invoice pada berita transfer.'),
+            'vetmu_xendit_enabled' => (string) AppSetting::get('vetmu_xendit_enabled', '0'),
+            'vetmu_xendit_mode' => (string) AppSetting::get('vetmu_xendit_mode', 'sandbox'),
+            'vetmu_xendit_secret_key' => (string) AppSetting::get('vetmu_xendit_secret_key', ''),
+            'vetmu_xendit_callback_token' => (string) AppSetting::get('vetmu_xendit_callback_token', ''),
+        ];
+    }
+
     public function settings()
     {
         $this->ensureSuperAdmin();
 
-        $keys = [
-            'vetmu_manual_bank_name' => AppSetting::get('vetmu_manual_bank_name', 'Bank Syariah Indonesia (BSI)'),
-            'vetmu_manual_account_number' => AppSetting::get('vetmu_manual_account_number', ''),
-            'vetmu_manual_account_holder' => AppSetting::get('vetmu_manual_account_holder', 'KucingMu Official'),
-            'vetmu_manual_qris_note' => AppSetting::get('vetmu_manual_qris_note', 'Sertakan kode klinik atau nomor invoice pada berita transfer.'),
-            'vetmu_xendit_enabled' => AppSetting::get('vetmu_xendit_enabled', '0'),
-            'vetmu_xendit_mode' => AppSetting::get('vetmu_xendit_mode', 'sandbox'),
-            'vetmu_xendit_secret_key' => AppSetting::get('vetmu_xendit_secret_key', ''),
-            'vetmu_xendit_callback_token' => AppSetting::get('vetmu_xendit_callback_token', ''),
-        ];
+        $keys = static::getPaymentSettings();
 
         return view('admin.vetmu.settings', compact('keys'));
     }

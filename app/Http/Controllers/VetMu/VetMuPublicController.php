@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\VetMu;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppSetting;
 use App\Models\User;
 use App\Models\VetMu\VetClinic;
 use App\Models\VetMu\VetClinicUser;
@@ -42,6 +43,11 @@ class VetMuPublicController extends Controller
 
     public function showRegister()
     {
+        if (!AppSetting::isEnabled('vetmu_registration_enabled', true)) {
+            return redirect()->route('vetmu.landing')
+                ->with('info', 'Pendaftaran klinik VetMu baru sedang ditutup sementara oleh Administrator.');
+        }
+
         VetSubscriptionPlan::ensureDefaultPlans();
         $trialPlan = VetSubscriptionPlan::where('is_trial', true)->where('is_active', true)->orderBy('sort_order')->first();
         $regencies = IndonesiaWilayahService::getAllRegencies();
@@ -51,6 +57,11 @@ class VetMuPublicController extends Controller
 
     public function register(Request $request)
     {
+        if (!AppSetting::isEnabled('vetmu_registration_enabled', true)) {
+            return redirect()->route('vetmu.landing')
+                ->with('info', 'Pendaftaran klinik VetMu baru sedang ditutup sementara oleh Administrator.');
+        }
+
         $loggedUser = Auth::user();
 
         $rules = [

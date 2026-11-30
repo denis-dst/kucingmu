@@ -1,5 +1,13 @@
+@php
+    $allowedTabs = ['analytics', 'general', 'branding', 'features'];
+    if (!empty($isSuperAdmin)) {
+        $allowedTabs[] = 'vetmu';
+        $allowedTabs[] = 'vetmu_plans';
+    }
+    $initialTab = in_array(request('tab'), $allowedTabs, true) ? request('tab') : 'analytics';
+@endphp
 <x-app-layout>
-    <div class="py-8 sm:py-10" x-data="{ activeTab: 'analytics' }">
+    <div class="py-8 sm:py-10" x-data="{ activeTab: @js($initialTab) }">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             
             <!-- Header Panel -->
@@ -10,7 +18,7 @@
                         Settings Apps KucingMu
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-500 max-w-2xl mt-1 leading-relaxed">
-                        Kelola konfigurasi global aplikasi, integrasi pelacakan Google Analytics &amp; Google Tag Manager, branding visual, serta setelan operasional sistem.
+                        Kelola konfigurasi global aplikasi, integrasi pelacakan Google Analytics &amp; Google Tag Manager, branding visual, serta pengaturan VetMu SaaS dan paket langganannya.
                     </p>
                 </div>
                 <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-teal-50 text-teal-800 border border-teal-200/80 items-center justify-center text-2xl shadow-inner">
@@ -18,7 +26,7 @@
                 </div>
             </div>
 
-            <!-- Success Flash Alert -->
+            <!-- Success & Error Flash Alerts -->
             @if(session('success'))
                 <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 shadow-xs">
                     <div class="flex items-center gap-2">
@@ -27,13 +35,20 @@
                     </div>
                 </div>
             @endif
+            @if($errors->any())
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-950 text-xs sm:text-sm space-y-1">
+                    @foreach($errors->all() as $err)
+                        <div>&bull; {{ $err }}</div>
+                    @endforeach
+                </div>
+            @endif
 
             <!-- Navigation Tabs -->
             <div class="flex flex-wrap items-center gap-2 p-1.5 bg-slate-200/80 rounded-2xl border border-slate-200/80 text-xs font-semibold">
                 <button type="button" 
                         @click="activeTab = 'analytics'"
                         :class="activeTab === 'analytics' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
-                        class="px-4 py-2 rounded-xl transition flex items-center gap-2">
+                        class="px-4 py-2 rounded-xl transition flex items-center gap-2 min-h-[40px]">
                     <span>📊</span>
                     <span>Google Analytics &amp; GTM</span>
                     @if(!empty($settings['google_analytics_id']->value ?? null) || !empty($settings['google_tag_manager_id']->value ?? null) || !empty($settings['google_analytics_script']->value ?? null) || !empty($settings['google_tag_manager_head']->value ?? null))
@@ -44,7 +59,7 @@
                 <button type="button" 
                         @click="activeTab = 'general'"
                         :class="activeTab === 'general' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
-                        class="px-4 py-2 rounded-xl transition flex items-center gap-2">
+                        class="px-4 py-2 rounded-xl transition flex items-center gap-2 min-h-[40px]">
                     <span>🏛️</span>
                     <span>Umum &amp; Kontak</span>
                 </button>
@@ -52,7 +67,7 @@
                 <button type="button" 
                         @click="activeTab = 'branding'"
                         :class="activeTab === 'branding' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
-                        class="px-4 py-2 rounded-xl transition flex items-center gap-2">
+                        class="px-4 py-2 rounded-xl transition flex items-center gap-2 min-h-[40px]">
                     <span>🎨</span>
                     <span>Branding &amp; Logo</span>
                 </button>
@@ -60,17 +75,36 @@
                 <button type="button" 
                         @click="activeTab = 'features'"
                         :class="activeTab === 'features' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
-                        class="px-4 py-2 rounded-xl transition flex items-center gap-2">
+                        class="px-4 py-2 rounded-xl transition flex items-center gap-2 min-h-[40px]">
                     <span>🔒</span>
                     <span>Fitur &amp; Operasional</span>
                 </button>
+
+                @if(!empty($isSuperAdmin))
+                    <button type="button"
+                            @click="activeTab = 'vetmu'"
+                            :class="activeTab === 'vetmu' ? 'bg-white text-teal-900 shadow-xs font-bold' : 'text-slate-700 hover:text-teal-900'"
+                            class="px-4 py-2 rounded-xl transition flex items-center gap-2 min-h-[40px]">
+                        <span>🏥</span>
+                        <span>VetMu SaaS &amp; Pembayaran</span>
+                    </button>
+
+                    <button type="button"
+                            @click="activeTab = 'vetmu_plans'"
+                            :class="activeTab === 'vetmu_plans' ? 'bg-white text-teal-900 shadow-xs font-bold' : 'text-slate-700 hover:text-teal-900'"
+                            class="px-4 py-2 rounded-xl transition flex items-center gap-2 min-h-[40px]">
+                        <span>📦</span>
+                        <span>Paket VetMu</span>
+                    </button>
+                @endif
             </div>
 
-            <!-- Settings Form Card -->
-            <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <!-- Settings Form Card (Tabs 1-5) -->
+            <div x-show="activeTab !== 'vetmu_plans'" class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
                 <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="space-y-8">
                     @csrf
                     @method('PUT')
+                    <input type="hidden" name="active_tab" :value="activeTab">
 
                     <!-- TAB 1: GOOGLE ANALYTICS & GOOGLE TAG MANAGER -->
                     <div x-show="activeTab === 'analytics'" class="space-y-8" x-cloak>
@@ -485,6 +519,44 @@
                         </div>
                     </div>
 
+                    @if(!empty($isSuperAdmin))
+                        <!-- TAB 5: VETMU SAAS & PEMBAYARAN -->
+                        <div x-show="activeTab === 'vetmu'" class="space-y-6" x-cloak>
+                            <div class="pb-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h2 class="font-outfit font-bold text-lg text-slate-900 flex items-center gap-2">
+                                        <span>🏥</span> Pengaturan VetMu by KucingMu (SaaS Klinik Hewan)
+                                    </h2>
+                                    <p class="text-xs text-slate-500 mt-0.5">Kelola status pendaftaran klinik baru, rekening transfer manual langganan, dan modul pembayaran otomatis Xendit.</p>
+                                </div>
+                                <div class="flex flex-wrap gap-2 shrink-0">
+                                    <a href="{{ route('admin.vetmu.index') }}" class="button-secondary text-xs min-h-[38px] px-3">
+                                        Klinik ({{ $vetmuStats['clinics_count'] ?? 0 }})
+                                    </a>
+                                    <a href="{{ route('admin.vetmu.payments') }}" class="button-secondary text-xs min-h-[38px] px-3">
+                                        Verifikasi Bayar ({{ $vetmuStats['pending_payments'] ?? 0 }})
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <span class="font-bold text-xs text-slate-800 block">Pendaftaran Klinik VetMu Baru (/vetmu/register)</span>
+                                    <span class="text-[11px] text-slate-500">Membuka atau menutup sementara registrasi klinik hewan dan praktik dokter hewan baru di VetMu.</span>
+                                </div>
+                                <select name="settings[vetmu_registration_enabled]" class="form-input text-xs py-2 rounded-xl w-full sm:w-48 bg-white">
+                                    <option value="1" {{ ($settings['vetmu_registration_enabled']->value ?? '1') == '1' ? 'selected' : '' }}>🟢 Aktif (Buka)</option>
+                                    <option value="0" {{ ($settings['vetmu_registration_enabled']->value ?? '1') == '0' ? 'selected' : '' }}>🔴 Nonaktif (Tutup)</option>
+                                </select>
+                            </div>
+
+                            @include('admin.vetmu.partials._payment-settings-fields', [
+                                'keys' => $vetmuKeys,
+                                'prefix' => 'settings',
+                            ])
+                        </div>
+                    @endif
+
                     <!-- Action Buttons Bar -->
                     <div class="flex items-center justify-between pt-6 border-t border-slate-100 gap-3">
                         <a href="{{ route('dashboard') }}" class="button-secondary text-xs px-5 py-2.5 rounded-xl font-semibold">
@@ -497,6 +569,25 @@
 
                 </form>
             </div>
+
+            @if(!empty($isSuperAdmin))
+                <!-- TAB 6: PAKET LANGGANAN VETMU (Separate Forms Outside Main Form) -->
+                <div x-show="activeTab === 'vetmu_plans'" class="space-y-6" x-cloak>
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                        <div>
+                            <h2 class="font-outfit font-bold text-lg text-slate-900">Pengaturan Paket Free Trial &amp; Premium VetMu</h2>
+                            <p class="text-xs text-slate-600 mt-0.5">Sesuaikan harga, durasi, kuota akun Dokter &amp; Farmasi, batas rekam medis bulanan, dan hak fitur setiap paket.</p>
+                        </div>
+                        <a href="{{ route('admin.vetmu.index') }}" class="button-secondary text-xs min-h-[40px] shrink-0">Kelola Klinik &amp; Langganan &rarr;</a>
+                    </div>
+
+                    @include('admin.vetmu.partials._plans-manager', [
+                        'plans' => $vetmuPlans,
+                        'featureDefinitions' => $vetmuFeatureDefinitions,
+                        'returnTo' => 'settings',
+                    ])
+                </div>
+            @endif
 
         </div>
     </div>
