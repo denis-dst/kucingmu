@@ -15,8 +15,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->validateCsrfTokens(except: [
+            'vetmu/webhooks/xendit',
+        ]);
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'vetmu.clinic' => \App\Http\Middleware\VetMuClinicMiddleware::class,
+            'vetmu.owner' => \App\Http\Middleware\VetMuOwnerMiddleware::class,
+            'vetmu.active_sub' => \App\Http\Middleware\VetMuActiveSubscriptionMiddleware::class,
+            'vetmu.feature' => \App\Http\Middleware\VetMuFeatureMiddleware::class,
         ]);
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,

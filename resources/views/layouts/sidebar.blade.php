@@ -334,6 +334,45 @@
                             class="text-base {{ request()->routeIs('admin.settings') ? 'text-white' : 'text-slate-500' }}">⚙️</span>
                         <span>Pengaturan</span>
                     </a>
+
+                    @if($activeRole === 'superadmin')
+                        <div class="pt-2 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            VetMu SaaS
+                        </div>
+                        <a href="{{ route('admin.vetmu.index') }}" @click="mobileSidebarOpen = false"
+                            class="sidebar-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition {{ request()->routeIs('admin.vetmu.index') ? 'bg-teal-700 text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                            <span class="text-base">🏥</span>
+                            <span>Klinik & Langganan</span>
+                        </a>
+                        <a href="{{ route('admin.vetmu.plans') }}" @click="mobileSidebarOpen = false"
+                            class="sidebar-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition {{ request()->routeIs('admin.vetmu.plans') ? 'bg-teal-700 text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                            <span class="text-base">📦</span>
+                            <span>Paket Free & Premium</span>
+                        </a>
+                        <a href="{{ route('admin.vetmu.payments') }}" @click="mobileSidebarOpen = false"
+                            class="sidebar-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition {{ request()->routeIs('admin.vetmu.payments') ? 'bg-teal-700 text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                            <span class="text-base">💳</span>
+                            <span>Verifikasi Bayar VetMu</span>
+                        </a>
+                        <a href="{{ route('admin.vetmu.settings') }}" @click="mobileSidebarOpen = false"
+                            class="sidebar-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition {{ request()->routeIs('admin.vetmu.settings') ? 'bg-teal-700 text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                            <span class="text-base">🔌</span>
+                            <span>Rekening & Xendit VetMu</span>
+                        </a>
+                    @endif
+                </div>
+            @endif
+
+            @if($authUser && $authUser->hasVetClinicAccess())
+                <div class="space-y-1 pt-2 border-t border-slate-100">
+                    <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        VetMu by KucingMu
+                    </div>
+                    <a href="{{ route('vetmu.dashboard') }}" @click="mobileSidebarOpen = false"
+                        class="sidebar-item flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-teal-50 text-teal-900 border border-teal-200 hover:bg-teal-100 transition">
+                        <span>Buka Ruang Klinik VetMu</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-700 text-white">SaaS</span>
+                    </a>
                 </div>
             @endif
 

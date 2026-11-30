@@ -266,4 +266,37 @@ class IndonesiaWilayahService
         $map = self::getRegenciesMap();
         return $map[$province] ?? [];
     }
+
+    /**
+     * Flattened list of all Indonesian regencies/cities with their province for autocomplete selects.
+     *
+     * @return array<int, array{name: string, province: string, search: string}>
+     */
+    public static function getAllRegencies(): array
+    {
+        $items = [];
+        foreach (self::getRegenciesMap() as $province => $regencies) {
+            foreach ($regencies as $regency) {
+                $items[] = [
+                    'name' => $regency,
+                    'province' => $province,
+                    'search' => strtolower($regency . ' ' . $province),
+                ];
+            }
+        }
+
+        usort($items, fn (array $a, array $b) => strcmp($a['name'], $b['name']));
+
+        return $items;
+    }
+
+    /**
+     * Flat list of valid regency/city names for server-side validation.
+     *
+     * @return array<int, string>
+     */
+    public static function getAllRegencyNames(): array
+    {
+        return array_column(self::getAllRegencies(), 'name');
+    }
 }

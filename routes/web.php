@@ -189,6 +189,20 @@ Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
     Route::get('/admin/representatives/{representative}', [AdminRepresentativeController::class, 'show'])->name('admin.representatives.show');
     Route::put('/admin/representatives/{representative}/status', [AdminRepresentativeController::class, 'updateStatus'])->name('admin.representatives.update-status');
     Route::delete('/admin/representatives/{representative}', [AdminRepresentativeController::class, 'destroy'])->name('admin.representatives.destroy');
+
+    // Superadmin VetMu SaaS Management
+    Route::prefix('admin/vetmu')->name('admin.vetmu.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'index'])->name('index');
+        Route::get('/plans', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'plans'])->name('plans');
+        Route::post('/plans', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'storePlan'])->name('plans.store');
+        Route::put('/plans/{plan}', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'updatePlan'])->name('plans.update');
+        Route::put('/clinics/{clinic}/subscription', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'updateClinicSubscription'])->name('clinics.subscription');
+        Route::get('/payments', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'payments'])->name('payments');
+        Route::post('/payments/{payment}/approve', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'approvePayment'])->name('payments.approve');
+        Route::post('/payments/{payment}/reject', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'rejectPayment'])->name('payments.reject');
+        Route::get('/settings', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'settings'])->name('settings');
+        Route::put('/settings', [\App\Http\Controllers\Admin\AdminVetMuController::class, 'updateSettings'])->name('settings.update');
+    });
 });
 
 // Impersonation Exit Route (Accessible by any authenticated user who has an active impersonation session)
@@ -311,3 +325,4 @@ Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->gr
 });
 
 require __DIR__.'/auth.php';
+require __DIR__.'/vetmu.php';

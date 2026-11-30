@@ -10,7 +10,9 @@ class Appointment extends Model
     use HasFactory;
 
     protected $fillable = [
+        'clinic_id',
         'cat_id',
+        'vet_patient_id',
         'date',
         'time_slot',
         'status',
@@ -20,6 +22,21 @@ class Appointment extends Model
     protected $casts = [
         'date' => 'date',
     ];
+
+    public function clinic()
+    {
+        return $this->belongsTo(\App\Models\VetMu\VetClinic::class, 'clinic_id');
+    }
+
+    public function vetPatient()
+    {
+        return $this->belongsTo(\App\Models\VetMu\VetPatient::class, 'vet_patient_id');
+    }
+
+    public function scopeInternal($query)
+    {
+        return $query->whereNull('clinic_id');
+    }
 
     public function cat()
     {

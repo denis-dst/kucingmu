@@ -333,6 +333,11 @@
                     class="text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs">
                     <span>🎖️</span> <span>Representatif</span>
                 </a>
+
+                <a href="{{ route('vetmu.landing') }}"
+                    class="text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-300 px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs">
+                    <span>VetMu SaaS</span>
+                </a>
             </nav>
 
             <!-- Language Switcher & Auth Buttons -->
@@ -404,6 +409,10 @@
                     <a href="{{ route('representative.register') }}" @click="mobileNavOpen = false"
                         class="block min-h-[44px] px-3 py-2.5 rounded-xl text-sm font-bold text-amber-900 bg-amber-50/80 hover:bg-amber-100 border border-amber-200 flex items-center gap-2.5">
                         <span>🎖️</span> <span>Jadi Representatif di Daerahmu</span>
+                    </a>
+                    <a href="{{ route('vetmu.landing') }}" @click="mobileNavOpen = false"
+                        class="block min-h-[44px] px-3 py-2.5 rounded-xl text-sm font-bold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 flex items-center gap-2.5">
+                        <span>VetMu by KucingMu (Klinik SaaS)</span>
                     </a>
                 </div>
             </div>

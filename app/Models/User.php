@@ -324,4 +324,24 @@ class User extends Authenticatable
     {
         return $this->hasMany(TemuAnabul::class);
     }
+
+    public function vetClinicsOwned()
+    {
+        return $this->hasMany(\App\Models\VetMu\VetClinic::class, 'owner_id');
+    }
+
+    public function vetClinicMemberships()
+    {
+        return $this->hasMany(\App\Models\VetMu\VetClinicUser::class, 'user_id');
+    }
+
+    public function activeVetClinicMemberships()
+    {
+        return $this->vetClinicMemberships()->where('is_active', true)->with('clinic.plan');
+    }
+
+    public function hasVetClinicAccess(): bool
+    {
+        return $this->vetClinicMemberships()->where('is_active', true)->exists();
+    }
 }

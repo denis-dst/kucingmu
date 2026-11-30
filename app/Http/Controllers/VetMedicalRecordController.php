@@ -35,13 +35,13 @@ class VetMedicalRecordController extends Controller
         $user = Auth::user();
 
         // Auto-cancel any lingering appointments whose medical record was soft-deleted
-        Appointment::whereIn('status', ['scheduled', 'checked_in'])
+        Appointment::internal()->whereIn('status', ['scheduled', 'checked_in'])
             ->whereHas('trashedMedicalRecords')
             ->whereDoesntHave('medicalRecords')
             ->update(['status' => 'cancelled']);
 
         // 1. Today's Appointment Queue
-        $queue = Appointment::whereHas('cat')
+        $queue = Appointment::internal()->whereHas('cat')
             ->with(['cat.owner', 'cat.photos', 'cat.ktamCard', 'medicalRecord'])
             ->whereIn('status', ['scheduled', 'checked_in'])
             ->whereDate('date', Carbon::today())
@@ -51,7 +51,7 @@ class VetMedicalRecordController extends Controller
             ->get();
 
         // 2. Query Medical Records with filters
-        $query = MedicalRecord::with(['cat.owner', 'cat.photos', 'doctor', 'creator', 'primaryDiagnosis', 'prescriptions'])
+        $query = MedicalRecord::internal()->with(['cat.owner', 'cat.photos', 'doctor', 'creator', 'primaryDiagnosis', 'prescriptions'])
             ->latest('created_at');
 
         // Filter kepemilikan: default terbuka untuk dokter & verifikator di lapangan agar memudahkan kolaborasi
@@ -96,9 +96,9 @@ class VetMedicalRecordController extends Controller
         // Statistics
         $stats = [
             'today_queue' => $queue->count(),
-            'in_progress' => MedicalRecord::whereIn('status', ['draft', 'in_progress'])->count(),
-            'completed' => MedicalRecord::where('status', 'completed')->count(),
-            'total_issued_rx' => Prescription::where('status', 'issued')->count(),
+            'in_progress' => MedicalRecord::internal()->whereIn('status', ['draft', 'in_progress'])->count(),
+            'completed' => MedicalRecord::internal()->where('status', 'completed')->count(),
+            'total_issued_rx' => Prescription::whereHas('medicalRecord', fn ($q) => $q->internal())->where('status', 'issued')->count(),
         ];
 
         return view('dokter.medical-records.index', compact('queue', 'records', 'stats'));
@@ -290,8 +290,9 @@ class VetMedicalRecordController extends Controller
         // Active master medicines for autocomplete
         $medicines = Medicine::active()->orderBy('name', 'asc')->get();
 
-        // Copyable prescriptions from other medical records (excluding current record)
-        $copyablePrescriptions = Prescription::whereHas('items')
+        // Copyable prescriptions from other internal medical records (excluding current record)
+        $copyablePrescriptions = Prescription::whereHas('medicalRecord', fn ($q) => $q->internal())
+            ->whereHas('items')
             ->where('medical_record_id', '!=', $record->id)
             ->with([
                 'medicalRecord.cat.photos',
@@ -1042,7 +1043,7 @@ class VetMedicalRecordController extends Controller
         $user = Auth::user();
 
         // Security check: Only the cat owner or clinic staff in staff workspace can view
-        $isOwner = (int) $record->cat->user_id === (int) $user->id || (int) $record->member_id === (int) $user->id;
+        $isOwner = (int) $record->cat?->user_id === (int) $user->id || (int) $record->member_id === (int) $user->id;
         $activeRole = $user->getActiveRole();
         $isStaffActive = in_array($activeRole, ['dokter', 'verifikator', 'admin', 'superadmin']);
 
@@ -1081,7 +1082,7 @@ class VetMedicalRecordController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $isOwner = (int) $record->cat->user_id === (int) $user->id || (int) $record->member_id === (int) $user->id;
+        $isOwner = (int) $record->cat?->user_id === (int) $user->id || (int) $record->member_id === (int) $user->id;
         $activeRole = $user->getActiveRole();
         $isStaffActive = in_array($activeRole, ['dokter', 'verifikator', 'admin', 'superadmin']);
 
@@ -1407,6 +1408,10 @@ class VetMedicalRecordController extends Controller
 
     private function authorizeAccess(MedicalRecord $record): void
     {
+        if ($record->isVetMu()) {
+            abort(403, 'Rekam medis klinik VetMu hanya dapat diakses melalui portal VetMu.');
+        }
+
         /** @var User $user */
         $user = Auth::user();
 

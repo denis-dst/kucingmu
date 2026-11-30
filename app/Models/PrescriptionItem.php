@@ -12,6 +12,7 @@ class PrescriptionItem extends Model
     protected $fillable = [
         'prescription_id',
         'medicine_id',
+        'vet_medicine_id',
         'medicine_name_snapshot',
         'is_racikan',
         'racikan_name',
@@ -30,6 +31,7 @@ class PrescriptionItem extends Model
         'duration_unit',
         'quantity_value',
         'quantity_unit',
+        'unit_price_snapshot',
         'usage_instructions',
         'warnings',
         'is_dispensed',
@@ -42,7 +44,8 @@ class PrescriptionItem extends Model
         'dispensed_at' => 'datetime',
         'concentration_value' => 'decimal:2',
         'dose_value' => 'decimal:2',
-        'quantity_value' => 'decimal:2',
+        'quantity_value' => 'integer',
+        'unit_price_snapshot' => 'decimal:2',
     ];
 
     public function prescription()
@@ -53,5 +56,10 @@ class PrescriptionItem extends Model
     public function medicine()
     {
         return $this->belongsTo(Medicine::class);
+    }
+
+    public function vetMedicine()
+    {
+        return $this->belongsTo(\App\Models\VetMu\VetMedicine::class, 'vet_medicine_id');
     }
 }

@@ -29,7 +29,8 @@ class PharmacyController extends Controller
         $timeframe = $request->input('timeframe', 'today'); // 'today' (default: fokus resep hari ini), 'all'
         $search = trim($request->input('search', ''));
 
-        $query = Prescription::whereIn('status', ['issued', 'dispensed'])
+        $query = Prescription::whereHas('medicalRecord', fn ($q) => $q->internal())
+            ->whereIn('status', ['issued', 'dispensed'])
             ->with([
                 'medicalRecord.cat.owner',
                 'medicalRecord.cat.photos',
@@ -80,7 +81,7 @@ class PharmacyController extends Controller
 
         // Optimized single-roundtrip aggregation for dashboard statistics
         $todayStr = $today->toDateString();
-        $statRow = Prescription::selectRaw("
+        $statRow = Prescription::whereHas('medicalRecord', fn ($q) => $q->internal())->selectRaw("
             COUNT(CASE WHEN status = 'issued' AND dispensed_at IS NULL AND (DATE(issued_at) = ? OR (issued_at IS NULL AND DATE(created_at) = ?)) THEN 1 END) as today_waiting,
             COUNT(CASE WHEN (dispensed_at IS NOT NULL OR status = 'dispensed') AND (DATE(dispensed_at) = ? OR DATE(issued_at) = ?) THEN 1 END) as today_dispensed,
             COUNT(CASE WHEN (DATE(issued_at) = ? OR (issued_at IS NULL AND DATE(created_at) = ?)) THEN 1 END) as today_total,
@@ -121,6 +122,10 @@ class PharmacyController extends Controller
             abort(403, 'Akses terbatas untuk Tenaga Farmasi dan Apoteker.');
         }
 
+        if ($prescription->medicalRecord?->isVetMu()) {
+            abort(403, 'Resep ini milik klinik VetMu dan tidak dapat diakses dari ruang farmasi internal.');
+        }
+
         $prescription->load([
             'medicalRecord.cat.owner',
             'medicalRecord.cat.photos',
@@ -144,6 +149,10 @@ class PharmacyController extends Controller
         $user = Auth::user();
         if (!$user->isFarmasi() && !$user->isAdmin()) {
             abort(403, 'Akses terbatas untuk Tenaga Farmasi dan Apoteker.');
+        }
+
+        if ($prescription->medicalRecord?->isVetMu()) {
+            abort(403, 'Resep ini milik klinik VetMu dan tidak dapat diakses dari ruang farmasi internal.');
         }
 
         $request->validate([

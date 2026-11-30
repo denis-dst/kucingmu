@@ -15,9 +15,12 @@ class MedicalRecord extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'clinic_id',
         'record_number',
         'appointment_id',
         'cat_id',
+        'vet_client_id',
+        'vet_patient_id',
         'member_id',
         'vet_id',
         'service_type',
@@ -78,6 +81,26 @@ class MedicalRecord extends Model
     public function appointment(): BelongsTo
     {
         return $this->belongsTo(Appointment::class);
+    }
+
+    public function clinic(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\VetMu\VetClinic::class, 'clinic_id');
+    }
+
+    public function vetClient(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\VetMu\VetClient::class, 'vet_client_id');
+    }
+
+    public function vetPatient(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\VetMu\VetPatient::class, 'vet_patient_id');
+    }
+
+    public function vetInvoice(): HasOne
+    {
+        return $this->hasOne(\App\Models\VetMu\VetInvoice::class, 'medical_record_id');
     }
 
     public function cat(): BelongsTo
@@ -180,6 +203,19 @@ class MedicalRecord extends Model
             return false;
         }
 
+        if ($this->isVetMu()) {
+            if ($this->isCompleted() || $this->isCancelled()) {
+                return false;
+            }
+
+            $membership = $user->vetClinicMemberships()
+                ->where('clinic_id', $this->clinic_id)
+                ->where('is_active', true)
+                ->first();
+
+            return $membership ? $membership->canEditSoap() : false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }
@@ -196,9 +232,88 @@ class MedicalRecord extends Model
         return (int) $this->vet_id === (int) $user->id || (int) $this->created_by === (int) $user->id;
     }
 
+    public function scopeInternal($query)
+    {
+        return $query->whereNull('clinic_id');
+    }
+
+    public function scopeForClinic($query, int $clinicId)
+    {
+        return $query->where('clinic_id', $clinicId);
+    }
+
+    public function isVetMu(): bool
+    {
+        return !empty($this->clinic_id);
+    }
+
+    public function getPatientNameAttribute(): string
+    {
+        return $this->vetPatient?->name ?? $this->cat?->name ?? 'Pasien';
+    }
+
+    public function getPatientSpeciesLabelAttribute(): string
+    {
+        if ($this->vetPatient) {
+            return $this->vetPatient->species_label;
+        }
+
+        return 'Kucing';
+    }
+
+    public function getPatientBreedAttribute(): string
+    {
+        return $this->vetPatient?->breed ?: ($this->cat?->breed ?: '-');
+    }
+
+    public function getPatientGenderLabelAttribute(): string
+    {
+        if ($this->vetPatient) {
+            return $this->vetPatient->gender_label;
+        }
+
+        if ($this->cat) {
+            return $this->cat->gender === 'male' ? 'Jantan' : 'Betina';
+        }
+
+        return '-';
+    }
+
+    public function getPatientCodeAttribute(): ?string
+    {
+        return $this->vetPatient?->patient_code ?? $this->cat?->unique_code;
+    }
+
+    public function getPatientPhotoUrlAttribute(): ?string
+    {
+        return $this->vetPatient?->photo_url ?? $this->cat?->primary_photo_url;
+    }
+
+    public function getOwnerNameAttribute(): string
+    {
+        return $this->vetClient?->name ?? $this->cat?->owner?->name ?? $this->member?->name ?? '-';
+    }
+
+    public function getOwnerPhoneAttribute(): string
+    {
+        return $this->vetClient?->phone ?? $this->cat?->owner?->phone ?? $this->member?->phone ?? '-';
+    }
+
     public function canBeDeletedBy(?User $user): bool
     {
         if (!$user) return false;
+        if ($this->isVetMu()) {
+            $membership = $user->vetClinicMemberships()
+                ->where('clinic_id', $this->clinic_id)
+                ->where('is_active', true)
+                ->first();
+
+            if (!$membership) {
+                return false;
+            }
+
+            return $membership->isOwner() || (int) $this->vet_id === (int) $user->id || (int) $this->created_by === (int) $user->id;
+        }
         if ($user->isAdmin()) return true;
         return (int) $this->vet_id === (int) $user->id || (int) $this->created_by === (int) $user->id;
     }

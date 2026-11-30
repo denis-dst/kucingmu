@@ -583,12 +583,12 @@ class DashboardController extends Controller
         $request = $request ?: request();
 
         // Queue for today
-        Appointment::whereIn('status', ['scheduled', 'checked_in'])
+        Appointment::internal()->whereIn('status', ['scheduled', 'checked_in'])
             ->whereHas('trashedMedicalRecords')
             ->whereDoesntHave('medicalRecords')
             ->update(['status' => 'cancelled']);
 
-        $queue = Appointment::whereHas('cat')->with(['cat.owner', 'cat.photos', 'cat.ktamCard', 'medicalRecord'])
+        $queue = Appointment::internal()->whereHas('cat')->with(['cat.owner', 'cat.photos', 'cat.ktamCard', 'medicalRecord'])
             ->whereIn('status', ['scheduled', 'checked_in'])
             ->whereDate('date', Carbon::today())
             ->whereDoesntHave('trashedMedicalRecords')
@@ -599,7 +599,7 @@ class DashboardController extends Controller
         $today = Carbon::today();
         $draftFilter = $request->input('draft_filter', 'today'); // 'today' (default) atau 'all'
 
-        $draftBaseQuery = MedicalRecord::whereIn('status', ['draft', 'in_progress'])
+        $draftBaseQuery = MedicalRecord::internal()->whereIn('status', ['draft', 'in_progress'])
             ->with(['cat.owner', 'cat.photos', 'doctor', 'creator']);
 
         $allDraftsCount = (clone $draftBaseQuery)->count();
@@ -612,7 +612,7 @@ class DashboardController extends Controller
 
         $inProgressDrafts = $draftBaseQuery->latest('created_at')->get();
 
-        $recentRecords = MedicalRecord::whereHas('cat')->with(['cat.owner', 'cat.photos', 'appointment', 'primaryDiagnosis', 'prescriptions', 'doctor', 'creator'])
+        $recentRecords = MedicalRecord::internal()->whereHas('cat')->with(['cat.owner', 'cat.photos', 'appointment', 'primaryDiagnosis', 'prescriptions', 'doctor', 'creator'])
             ->latest()
             ->take(10)
             ->get();
@@ -622,8 +622,8 @@ class DashboardController extends Controller
             'in_progress' => $inProgressDrafts->count(),
             'today_in_progress' => $todayDraftsCount,
             'all_in_progress' => $allDraftsCount,
-            'completed' => MedicalRecord::where('status', 'completed')->count(),
-            'total_prescriptions' => \App\Models\Prescription::where('status', 'issued')->count(),
+            'completed' => MedicalRecord::internal()->where('status', 'completed')->count(),
+            'total_prescriptions' => \App\Models\Prescription::whereHas('medicalRecord', fn ($q) => $q->internal())->where('status', 'issued')->count(),
         ];
 
         return view('dokter.dashboard', compact('queue', 'inProgressDrafts', 'recentRecords', 'stats', 'draftFilter', 'allDraftsCount', 'todayDraftsCount'));
