@@ -833,6 +833,7 @@ class VetMuSaasTest extends TestCase
         // Regular admin accesses /settings without seeing Superadmin-only VetMu tabs
         $this->actingAs($admin)->get(route('admin.settings'))
             ->assertStatus(200)
+            ->assertSee('Tampilkan Fitur VetMu SaaS')
             ->assertDontSee('VetMu SaaS &amp; Pembayaran', false);
 
         // Superadmin accesses /settings and sees VetMu settings & plan tabs
@@ -914,10 +915,18 @@ class VetMuSaasTest extends TestCase
         $this->actingAs($owner)->get(route('dashboard'))->assertStatus(200)->assertSee('Buka Ruang Klinik VetMu');
         $this->get(route('vetmu.landing'))->assertStatus(200);
 
-        // Non-superadmin cannot toggle VetMu switch
+        // Admin can toggle VetMu visibility without accessing payment or plan settings.
         $this->actingAs($admin)
             ->postJson(route('admin.settings.toggle-vetmu'), ['enabled' => false])
-            ->assertStatus(403);
+            ->assertStatus(200)
+            ->assertJson(['status' => 'success', 'enabled' => false]);
+        $this->assertFalse(AppSetting::isEnabled('vetmu_enabled', true));
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.settings.toggle-vetmu'), ['enabled' => true])
+            ->assertStatus(200)
+            ->assertJson(['status' => 'success', 'enabled' => true]);
+        $this->assertTrue(AppSetting::isEnabled('vetmu_enabled', false));
 
         // Superadmin turns OFF VetMu switch from /settings
         $this->actingAs($superadmin)

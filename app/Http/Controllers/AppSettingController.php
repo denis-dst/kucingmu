@@ -123,13 +123,13 @@ class AppSettingController extends Controller
     }
 
     /**
-     * Toggle VetMu feature visibility ON/OFF immediately (Superadmin only).
+     * Toggle VetMu feature visibility ON/OFF immediately (admin only).
      */
     public function toggleVetMu(Request $request)
     {
         $user = Auth::user();
-        if (!$user || !$user->isSuperAdmin()) {
-            abort(403, 'Hanya Superadmin yang dapat mengatur visibilitas fitur VetMu.');
+        if (!$user || !$user->isAdmin()) {
+            abort(403, 'Hanya administrator yang dapat mengatur visibilitas fitur VetMu.');
         }
 
         $enabled = $request->has('enabled')

@@ -519,37 +519,35 @@
                         </div>
 
                         <div class="space-y-4">
-                            @if(!empty($isSuperAdmin))
-                                <!-- Hide/Unhide VetMu Feature Switch -->
-                                <div class="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
-                                    :class="vetmuEnabled ? 'bg-teal-50/70 border-teal-200' : 'bg-slate-100 border-slate-300'">
-                                    <div>
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="font-bold text-xs text-slate-900">Tampilkan Fitur VetMu SaaS (Hide / Unhide)</span>
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                                                :class="vetmuEnabled ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-300 text-slate-800'"
-                                                x-text="vetmuEnabled ? 'ON (Tampil)' : 'OFF (Tersembunyi)'"></span>
-                                        </div>
-                                        <span class="text-[11px] text-slate-600 block mt-0.5">Mengaktifkan atau menyembunyikan seluruh menu dan akses fitur VetMu di halaman publik, sidebar, serta aplikasi klinik.</span>
+                            <!-- Hide/Unhide VetMu Feature Switch -->
+                            <div class="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
+                                :class="vetmuEnabled ? 'bg-teal-50/70 border-teal-200' : 'bg-slate-100 border-slate-300'">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-bold text-xs text-slate-900">Tampilkan Fitur VetMu SaaS (Hide / Unhide)</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                                            :class="vetmuEnabled ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-300 text-slate-800'"
+                                            x-text="vetmuEnabled ? 'ON (Tampil)' : 'OFF (Tersembunyi)'"></span>
                                     </div>
-                                    <button type="button"
-                                        role="switch"
-                                        :aria-checked="vetmuEnabled ? 'true' : 'false'"
-                                        aria-label="Switch ON OFF tampilkan fitur VetMu"
-                                        :disabled="vetmuToggling"
-                                        @click="toggleVetMuFeature()"
-                                        class="inline-flex items-center gap-2.5 min-h-[44px] px-2 rounded-xl focus-visible:ring-2 focus-visible:ring-teal-700 shrink-0 cursor-pointer">
-                                        <span class="relative inline-flex h-7 w-13 items-center rounded-full transition-colors duration-200"
-                                            :class="vetmuEnabled ? 'bg-teal-700' : 'bg-slate-400'">
-                                            <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
-                                                :class="vetmuEnabled ? 'translate-x-7' : 'translate-x-1'"></span>
-                                        </span>
-                                        <span class="text-xs font-extrabold w-8 text-left"
-                                            :class="vetmuEnabled ? 'text-teal-900' : 'text-slate-700'"
-                                            x-text="vetmuEnabled ? 'ON' : 'OFF'"></span>
-                                    </button>
+                                    <span class="text-[11px] text-slate-600 block mt-0.5">Mengaktifkan atau menyembunyikan seluruh menu dan akses fitur VetMu di halaman publik, sidebar, serta aplikasi klinik.</span>
                                 </div>
-                            @endif
+                                <button type="button"
+                                    role="switch"
+                                    :aria-checked="vetmuEnabled ? 'true' : 'false'"
+                                    aria-label="Switch ON OFF tampilkan fitur VetMu"
+                                    :disabled="vetmuToggling"
+                                    @click="toggleVetMuFeature()"
+                                    class="inline-flex items-center gap-2.5 min-h-[44px] px-2 rounded-xl focus-visible:ring-2 focus-visible:ring-teal-700 shrink-0 cursor-pointer">
+                                    <span class="relative inline-flex h-7 w-13 items-center rounded-full transition-colors duration-200"
+                                        :class="vetmuEnabled ? 'bg-teal-700' : 'bg-slate-400'">
+                                        <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
+                                            :class="vetmuEnabled ? 'translate-x-7' : 'translate-x-1'"></span>
+                                    </span>
+                                    <span class="text-xs font-extrabold w-8 text-left"
+                                        :class="vetmuEnabled ? 'text-teal-900' : 'text-slate-700'"
+                                        x-text="vetmuEnabled ? 'ON' : 'OFF'"></span>
+                                </button>
+                            </div>
 
                             <!-- Allow Registrations -->
                             <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
