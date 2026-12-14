@@ -139,6 +139,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
     Route::get('/export-data', [DashboardController::class, 'exportData'])->name('export-data');
     Route::get('/settings', [AppSettingController::class, 'index'])->name('admin.settings');
     Route::put('/settings', [AppSettingController::class, 'update'])->name('admin.settings.update');
+    Route::post('/settings/toggle-vetmu', [AppSettingController::class, 'toggleVetMu'])->name('admin.settings.toggle-vetmu');
     Route::resource('/events', EventController::class, ['names' => 'admin.events', 'except' => ['show']]);
 
     // Admin Mailbox (Inbox & Outbox) Management

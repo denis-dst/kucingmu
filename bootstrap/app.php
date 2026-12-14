@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'vetmu.enabled' => \App\Http\Middleware\VetMuEnabledMiddleware::class,
             'vetmu.clinic' => \App\Http\Middleware\VetMuClinicMiddleware::class,
             'vetmu.owner' => \App\Http\Middleware\VetMuOwnerMiddleware::class,
             'vetmu.active_sub' => \App\Http\Middleware\VetMuActiveSubscriptionMiddleware::class,

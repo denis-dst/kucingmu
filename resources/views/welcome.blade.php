@@ -339,10 +339,12 @@
                         Representatif
                     </a>
 
-                    <a href="{{ route('vetmu.landing') }}"
-                        class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition whitespace-nowrap focus-visible:ring-2 focus-visible:ring-teal-700">
-                        VetMu SaaS
-                    </a>
+                    @if(\App\Models\AppSetting::isEnabled('vetmu_enabled', true))
+                        <a href="{{ route('vetmu.landing') }}"
+                            class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition whitespace-nowrap focus-visible:ring-2 focus-visible:ring-teal-700">
+                            VetMu SaaS
+                        </a>
+                    @endif
                 </div>
             </nav>
 
@@ -416,10 +418,12 @@
                         class="block min-h-[44px] px-3 py-2.5 rounded-xl text-sm font-bold text-amber-900 bg-amber-50/80 hover:bg-amber-100 border border-amber-200 flex items-center gap-2.5">
                         <span>🎖️</span> <span>Jadi Representatif di Daerahmu</span>
                     </a>
-                    <a href="{{ route('vetmu.landing') }}" @click="mobileNavOpen = false"
-                        class="block min-h-[44px] px-3 py-2.5 rounded-xl text-sm font-bold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 flex items-center gap-2.5">
-                        <span>VetMu by KucingMu (Klinik SaaS)</span>
-                    </a>
+                    @if(\App\Models\AppSetting::isEnabled('vetmu_enabled', true))
+                        <a href="{{ route('vetmu.landing') }}" @click="mobileNavOpen = false"
+                            class="block min-h-[44px] px-3 py-2.5 rounded-xl text-sm font-bold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 flex items-center gap-2.5">
+                            <span>VetMu by KucingMu (Klinik SaaS)</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 

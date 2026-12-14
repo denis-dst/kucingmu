@@ -13,16 +13,18 @@ use Illuminate\Support\Facades\Route;
 
 // Public VetMu Landing, Auth & Webhook
 Route::prefix('vetmu')->name('vetmu.')->group(function () {
-    Route::get('/', [VetMuPublicController::class, 'landing'])->name('landing');
-    Route::get('/register', [VetMuPublicController::class, 'showRegister'])->name('register');
-    Route::post('/register', [VetMuPublicController::class, 'register'])->name('register.store');
-    Route::get('/login', [VetMuPublicController::class, 'showLogin'])->name('login');
-    Route::post('/login', [VetMuPublicController::class, 'login'])->name('login.store');
+    Route::middleware('vetmu.enabled')->group(function () {
+        Route::get('/', [VetMuPublicController::class, 'landing'])->name('landing');
+        Route::get('/register', [VetMuPublicController::class, 'showRegister'])->name('register');
+        Route::post('/register', [VetMuPublicController::class, 'register'])->name('register.store');
+        Route::get('/login', [VetMuPublicController::class, 'showLogin'])->name('login');
+        Route::post('/login', [VetMuPublicController::class, 'login'])->name('login.store');
+    });
     Route::post('/webhooks/xendit', [VetMuPublicController::class, 'xenditWebhook'])->name('webhook.xendit');
 });
 
 // Authenticated Clinic Workspace (/vetmu/app/...)
-Route::middleware(['auth', 'vetmu.clinic'])->prefix('vetmu/app')->name('vetmu.')->group(function () {
+Route::middleware(['auth', 'vetmu.enabled', 'vetmu.clinic'])->prefix('vetmu/app')->name('vetmu.')->group(function () {
     Route::get('/dashboard', [VetMuDashboardController::class, 'index'])->name('dashboard');
     Route::post('/switch-clinic/{clinic}', [VetMuDashboardController::class, 'switchClinic'])->name('switch-clinic');
 

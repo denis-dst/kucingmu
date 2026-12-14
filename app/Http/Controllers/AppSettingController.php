@@ -24,6 +24,7 @@ class AppSettingController extends Controller
 
         $settings = AppSetting::all()->keyBy('key');
         $isSuperAdmin = $user->isSuperAdmin();
+        $vetmuEnabled = AppSetting::isEnabled('vetmu_enabled', true);
 
         $vetmuPlans = collect();
         $vetmuFeatureDefinitions = [];
@@ -44,6 +45,7 @@ class AppSettingController extends Controller
         return view('admin.settings', compact(
             'settings',
             'isSuperAdmin',
+            'vetmuEnabled',
             'vetmuPlans',
             'vetmuFeatureDefinitions',
             'vetmuKeys',
@@ -79,7 +81,7 @@ class AppSettingController extends Controller
                 }
                 $setting->update(['value' => $normalizedValue]);
             } elseif (!$setting) {
-                $type = in_array($key, ['vetmu_xendit_enabled', 'vetmu_registration_enabled'], true) ? 'boolean' : 'text';
+                $type = in_array($key, ['vetmu_enabled', 'vetmu_xendit_enabled', 'vetmu_registration_enabled'], true) ? 'boolean' : 'text';
                 AppSetting::create([
                     'key' => $key,
                     'value' => $normalizedValue,
@@ -118,6 +120,47 @@ class AppSettingController extends Controller
 
         return redirect()->route('admin.settings', ['tab' => $activeTab])
             ->with('success', 'Pengaturan aplikasi berhasil diperbarui.');
+    }
+
+    /**
+     * Toggle VetMu feature visibility ON/OFF immediately (Superadmin only).
+     */
+    public function toggleVetMu(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user || !$user->isSuperAdmin()) {
+            abort(403, 'Hanya Superadmin yang dapat mengatur visibilitas fitur VetMu.');
+        }
+
+        $enabled = $request->has('enabled')
+            ? $request->boolean('enabled')
+            : !AppSetting::isEnabled('vetmu_enabled', true);
+
+        AppSetting::updateOrCreate(
+            ['key' => 'vetmu_enabled'],
+            [
+                'value' => $enabled ? '1' : '0',
+                'label' => 'Tampilkan Fitur VetMu SaaS',
+                'type' => 'boolean',
+            ]
+        );
+
+        AppSetting::clearCache();
+
+        $message = $enabled
+            ? 'Fitur VetMu sekarang TAMPIL (ON) di seluruh menu dan rute.'
+            : 'Fitur VetMu sekarang DISEMBUNYIKAN (OFF) dari menu publik, sidebar, dan rute.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'enabled' => $enabled,
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->route('admin.settings', ['tab' => $request->input('active_tab', 'vetmu')])
+            ->with('success', $message);
     }
 
     /**

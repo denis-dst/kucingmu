@@ -893,4 +893,64 @@ class VetMuSaasTest extends TestCase
         $this->assertEquals(14, $trialPlan->duration_days);
         $this->assertEquals(2, $trialPlan->max_doctors);
     }
+
+    public function test_superadmin_can_toggle_vetmu_visibility_on_and_off_from_settings(): void
+    {
+        VetSubscriptionPlan::ensureDefaultPlans();
+        $superadmin = User::factory()->create(['role' => 'superadmin', 'roles' => ['superadmin', 'admin', 'member']]);
+        $admin = User::factory()->create(['role' => 'admin', 'roles' => ['admin', 'member']]);
+        $owner = User::factory()->create(['role' => 'member', 'roles' => ['member']]);
+
+        $this->actingAs($owner)->post('/vetmu/register', [
+            'clinic_name' => 'Klinik Toggle Test',
+            'clinic_type' => 'clinic',
+            'clinic_phone' => '081555666777',
+            'clinic_city' => 'Kota Semarang',
+        ])->assertRedirect(route('vetmu.dashboard'));
+
+        // Initially VetMu is visible everywhere
+        $this->get('/')->assertStatus(200)->assertSee('VetMu SaaS');
+        $this->actingAs($superadmin)->get(route('dashboard'))->assertStatus(200)->assertSee('Klinik & Langganan', false);
+        $this->actingAs($owner)->get(route('dashboard'))->assertStatus(200)->assertSee('Buka Ruang Klinik VetMu');
+        $this->get(route('vetmu.landing'))->assertStatus(200);
+
+        // Non-superadmin cannot toggle VetMu switch
+        $this->actingAs($admin)
+            ->postJson(route('admin.settings.toggle-vetmu'), ['enabled' => false])
+            ->assertStatus(403);
+
+        // Superadmin turns OFF VetMu switch from /settings
+        $this->actingAs($superadmin)
+            ->postJson(route('admin.settings.toggle-vetmu'), ['enabled' => false])
+            ->assertStatus(200)
+            ->assertJson(['status' => 'success', 'enabled' => false]);
+
+        $this->assertFalse(AppSetting::isEnabled('vetmu_enabled', true));
+        $this->get('/')->assertStatus(200)->assertDontSee('VetMu SaaS')->assertDontSee('VetMu by KucingMu (Klinik SaaS)');
+        $this->actingAs($superadmin)->get(route('dashboard'))->assertStatus(200)->assertDontSee('Klinik & Langganan', false);
+        $this->actingAs($owner)->get(route('dashboard'))->assertStatus(200)->assertDontSee('Buka Ruang Klinik VetMu');
+        $this->get(route('vetmu.landing'))->assertStatus(404);
+        $this->get(route('vetmu.register'))->assertStatus(404);
+        $this->get(route('vetmu.login'))->assertStatus(404);
+        $this->actingAs($owner)->get(route('vetmu.dashboard'))->assertStatus(404);
+
+        // /settings remains open for Superadmin to turn VetMu back ON
+        $this->actingAs($superadmin)->get(route('admin.settings'))
+            ->assertStatus(200)
+            ->assertSee('role="switch"', false);
+
+        // Turn back ON via PUT /settings form
+        $this->actingAs($superadmin)->put(route('admin.settings.update'), [
+            'active_tab' => 'vetmu',
+            'settings' => [
+                'vetmu_enabled' => '1',
+            ],
+        ])->assertRedirect(route('admin.settings', ['tab' => 'vetmu']));
+
+        $this->assertTrue(AppSetting::isEnabled('vetmu_enabled', true));
+        $this->get('/')->assertStatus(200)->assertSee('VetMu SaaS');
+        $this->actingAs($superadmin)->get(route('dashboard'))->assertStatus(200)->assertSee('Klinik & Langganan', false);
+        $this->get(route('vetmu.landing'))->assertStatus(200);
+        $this->actingAs($owner)->get(route('vetmu.dashboard'))->assertStatus(200);
+    }
 }
