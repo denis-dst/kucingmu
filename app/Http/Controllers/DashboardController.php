@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
@@ -226,6 +227,13 @@ class DashboardController extends Controller
      * Compile executive charts and GIS geo-mapping data for executive overview.
      */
     protected function getExecutiveAnalyticsData(): array
+    {
+        return Cache::remember('dashboard.executive_analytics', 300, function () {
+            return $this->buildExecutiveAnalyticsData();
+        });
+    }
+
+    protected function buildExecutiveAnalyticsData(): array
     {
         // 1. Daily Trend (Last 30 Days)
         $startDaily = Carbon::now()->subDays(29)->startOfDay();

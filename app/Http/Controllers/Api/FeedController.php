@@ -43,7 +43,8 @@ class FeedController extends Controller
 
         // 1. Fetch Real User-Created Posts from social_posts table if table exists
         if (Schema::hasTable('social_posts')) {
-            $userPosts = SocialPost::with(['user', 'taggedCat.ktamCard', 'media', 'comments.user'])
+            $userPosts = SocialPost::with(['user', 'taggedCat.ktamCard', 'media'])
+                ->withCount(['comments', 'likes'])
                 ->where('is_active', true)
                 ->latest()
                 ->take(40)
@@ -95,7 +96,7 @@ class FeedController extends Controller
                     'tagged_cat' => $tagged,
                     'location' => $post->location,
                     'likes_count' => $post->likes_count,
-                    'comments_count' => $post->comments_count ?: $post->comments->count(),
+                    'comments_count' => (int) $post->comments_count,
                     'is_liked' => false,
                     'is_saved' => false,
                     'created_at' => $post->created_at ? $post->created_at->toIso8601String() : now()->toIso8601String(),

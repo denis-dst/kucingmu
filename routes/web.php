@@ -14,28 +14,37 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\RepresentativeRegistrationController;
 use App\Http\Controllers\Admin\AdminRepresentativeController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Cache;
 
 Route::get('/', function () {
-    $events = \App\Models\Event::where('status', 'active')->orderBy('date', 'asc')->get();
-    $activityAlbums = \App\Models\ActivityAlbum::where('is_active', true)
-        ->orderBy('order', 'asc')
-        ->orderBy('activity_date', 'desc')
-        ->orderBy('id', 'desc')
-        ->get();
+    $stats = Cache::remember('landing.public_stats', 300, function () {
+        $mappedQuery = \App\Models\PetaAnabul::query()
+            ->where('status', '!=', 'arsip');
 
-    $stats = [
-        'total_cats' => \App\Models\Cat::count(),
-        'ktam_issued' => \App\Models\KtamCard::count(),
-        'medical_records' => \App\Models\MedicalRecord::count(),
-        'census_count' => \App\Models\PtmaCatCensus::count() + \App\Models\StrayCatSurvey::count(),
-        'total_users' => \App\Models\User::count(),
-        'approved_representatives' => \App\Models\RepresentativeRegistration::where('status', 'approved')->count(),
-        'mapped_cats' => \App\Models\PetaAnabul::where('status', '!=', 'arsip')
-            ->when(!Auth::check(), function ($q) {
-                $q->where('ownership_type', 'stray');
-            })
-            ->count(),
-    ];
+        return [
+            'total_cats' => \App\Models\Cat::count(),
+            'ktam_issued' => \App\Models\KtamCard::count(),
+            'medical_records' => \App\Models\MedicalRecord::count(),
+            'census_count' => \App\Models\PtmaCatCensus::count() + \App\Models\StrayCatSurvey::count(),
+            'total_users' => \App\Models\User::count(),
+            'approved_representatives' => \App\Models\RepresentativeRegistration::where('status', 'approved')->count(),
+            'mapped_cats_guest' => (clone $mappedQuery)->where('ownership_type', 'stray')->count(),
+            'mapped_cats_all' => (clone $mappedQuery)->count(),
+        ];
+    });
+
+    $stats['mapped_cats'] = Auth::check() ? $stats['mapped_cats_all'] : $stats['mapped_cats_guest'];
+
+    $events = Cache::remember('landing.active_events', 300, fn () =>
+        \App\Models\Event::where('status', 'active')->orderBy('date', 'asc')->get()
+    );
+    $activityAlbums = Cache::remember('landing.activity_albums', 300, fn () =>
+        \App\Models\ActivityAlbum::where('is_active', true)
+            ->orderBy('order', 'asc')
+            ->orderBy('activity_date', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+    );
 
     return view('welcome', compact('events', 'activityAlbums', 'stats'));
 });

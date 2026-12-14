@@ -50,16 +50,32 @@ class VetMuDashboardController extends Controller
             ->take(6)
             ->get();
 
+        $recordStats = MedicalRecord::forClinic($clinic->id)
+            ->selectRaw("
+                COUNT(CASE WHEN DATE(created_at) = ? THEN 1 END) as today_records,
+                COUNT(CASE WHEN status IN ('draft', 'in_progress') THEN 1 END) as in_progress
+            ", [$today->toDateString()])
+            ->first();
+
+        $invoiceStats = VetInvoice::where('clinic_id', $clinic->id)
+            ->selectRaw("
+                COUNT(CASE WHEN status IN (?, ?) THEN 1 END) as unpaid_invoices,
+                COALESCE(SUM(CASE WHEN status = ? AND DATE(paid_at) = ? THEN total_amount ELSE 0 END), 0) as today_revenue
+            ", [
+                VetInvoice::STATUS_DRAFT,
+                VetInvoice::STATUS_UNPAID,
+                VetInvoice::STATUS_PAID,
+                $today->toDateString(),
+            ])
+            ->first();
+
         $stats = [
             'patients_total' => $clinic->patients()->count(),
-            'today_records' => MedicalRecord::forClinic($clinic->id)->whereDate('created_at', $today)->count(),
-            'in_progress' => MedicalRecord::forClinic($clinic->id)->whereIn('status', ['draft', 'in_progress'])->count(),
+            'today_records' => (int) ($recordStats->today_records ?? 0),
+            'in_progress' => (int) ($recordStats->in_progress ?? 0),
             'pending_rx' => $pendingPrescriptionsCount,
-            'unpaid_invoices' => VetInvoice::where('clinic_id', $clinic->id)->whereIn('status', [VetInvoice::STATUS_DRAFT, VetInvoice::STATUS_UNPAID])->count(),
-            'today_revenue' => (float) VetInvoice::where('clinic_id', $clinic->id)
-                ->where('status', VetInvoice::STATUS_PAID)
-                ->whereDate('paid_at', $today)
-                ->sum('total_amount'),
+            'unpaid_invoices' => (int) ($invoiceStats->unpaid_invoices ?? 0),
+            'today_revenue' => (float) ($invoiceStats->today_revenue ?? 0),
         ];
 
         return view('vetmu.dashboard', compact(
