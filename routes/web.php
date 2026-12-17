@@ -35,15 +35,35 @@ Route::get('/', function () {
 
     $stats['mapped_cats'] = Auth::check() ? $stats['mapped_cats_all'] : $stats['mapped_cats_guest'];
 
-    $events = Cache::remember('landing.active_events', 300, fn () =>
-        \App\Models\Event::where('status', 'active')->orderBy('date', 'asc')->get()
+    $safeCacheCollection = function (string $key, int $ttl, callable $callback, string $modelClass) {
+        $value = Cache::get($key);
+
+        $isValid = $value instanceof \Illuminate\Database\Eloquent\Collection
+            && ! $value->contains(fn ($item) => ! ($item instanceof $modelClass));
+
+        if (! $isValid) {
+            Cache::forget($key);
+            $value = Cache::remember($key, $ttl, $callback);
+        }
+
+        return $value;
+    };
+
+    $events = $safeCacheCollection(
+        'landing.active_events.v2',
+        300,
+        fn () => \App\Models\Event::where('status', 'active')->orderBy('date', 'asc')->get(),
+        \App\Models\Event::class
     );
-    $activityAlbums = Cache::remember('landing.activity_albums', 300, fn () =>
-        \App\Models\ActivityAlbum::where('is_active', true)
+    $activityAlbums = $safeCacheCollection(
+        'landing.activity_albums.v2',
+        300,
+        fn () => \App\Models\ActivityAlbum::where('is_active', true)
             ->orderBy('order', 'asc')
             ->orderBy('activity_date', 'desc')
             ->orderBy('id', 'desc')
-            ->get()
+            ->get(),
+        \App\Models\ActivityAlbum::class
     );
 
     return view('welcome', compact('events', 'activityAlbums', 'stats'));

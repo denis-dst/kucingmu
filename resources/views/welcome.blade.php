@@ -22,7 +22,7 @@
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap">
 
-    @if(isset($activityAlbums) && count($activityAlbums) > 0)
+    @if(isset($activityAlbums) && is_countable($activityAlbums) && count($activityAlbums) > 0)
         <!-- LCP Image Preload -->
         <link rel="preload" as="image" href="{{ $activityAlbums->first()->image_url }}" fetchpriority="high">
     @endif
@@ -313,7 +313,7 @@
                             <span>ℹ️</span> <span>{{ app()->getLocale() == 'en' ? 'About KucingMu' : 'Tentang KucingMu' }}</span>
                         </a>
 
-                        @if(isset($events) && $events->isNotEmpty())
+                        @if(isset($events) && $events instanceof \Illuminate\Support\Collection && $events->isNotEmpty())
                             <a href="#events" @click="open = false"
                                 class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-teal-800 transition">
                                 <span>📅</span> <span>{{ app()->getLocale() == 'en' ? 'Events' : 'Kegiatan' }}</span>
@@ -436,7 +436,7 @@
                         class="block min-h-[44px] px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center">{{ app()->getLocale() == 'en' ? 'Services' : 'Layanan' }}</a>
                     <a href="#verifikasi" @click="mobileNavOpen = false"
                         class="block min-h-[44px] px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center">{{ app()->getLocale() == 'en' ? 'KTAKuMu Verification' : 'Verifikasi KTAKuMu' }}</a>
-                    @if(isset($events) && $events->isNotEmpty())
+                    @if(isset($events) && $events instanceof \Illuminate\Support\Collection && $events->isNotEmpty())
                         <a href="#events" @click="mobileNavOpen = false"
                             class="block min-h-[44px] px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center">{{ app()->getLocale() == 'en' ? 'Events' : 'Kegiatan' }}</a>
                     @endif
@@ -505,7 +505,7 @@
                     activeIndex: 0,
                     autoplay: true,
                     interval: null,
-                    totalSlides: {{ (isset($activityAlbums) && count($activityAlbums) > 0) ? count($activityAlbums) : 3 }},
+                    totalSlides: {{ (isset($activityAlbums) && is_countable($activityAlbums) && count($activityAlbums) > 0) ? count($activityAlbums) : 3 }},
                     init() {
                         this.startAutoplay();
                     },
@@ -540,7 +540,7 @@
                             </span>
                         </div>
 
-                        @if(isset($activityAlbums) && count($activityAlbums) > 0)
+                        @if(isset($activityAlbums) && is_countable($activityAlbums) && count($activityAlbums) > 0)
                             @foreach($activityAlbums as $index => $album)
                                 <div x-show="activeIndex === {{ $index }}" x-transition:enter="transition ease-out duration-700"
                                     x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
@@ -672,7 +672,7 @@
                         <!-- Indicators Dots with Touch Target Padding (Zero-CLS pre-rendered in Blade) -->
                         <div class="absolute bottom-2.5 sm:bottom-3 right-3 sm:right-4 z-30 flex items-center gap-1">
                             @php
-                                $totalAlbumSlides = (isset($activityAlbums) && count($activityAlbums) > 0) ? count($activityAlbums) : 3;
+                                $totalAlbumSlides = (isset($activityAlbums) && is_countable($activityAlbums) && count($activityAlbums) > 0) ? count($activityAlbums) : 3;
                             @endphp
                             @for($i = 0; $i < $totalAlbumSlides; $i++)
                                 <button type="button" @click.stop="activeIndex = {{ $i }}"
@@ -899,7 +899,7 @@
         </section>
 
         <!-- Events Section (Event & Kegiatan Terdekat) -->
-        @if(isset($events) && $events->isNotEmpty())
+        @if(isset($events) && $events instanceof \Illuminate\Support\Collection && $events->isNotEmpty())
             <section id="events" class="py-16 bg-slate-50 border-t border-slate-200">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
                     <div class="text-center max-w-2xl mx-auto">
